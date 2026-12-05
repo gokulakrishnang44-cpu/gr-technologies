@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { supabase } from "../supabaseClient";
 
@@ -6,6 +5,7 @@ type ConsultationStatus = "Pending" | "Approved" | "Rejected" | "Completed";
 
 type Consultation = {
   id: string;
+  tracking_id: string;
   name: string;
   email: string;
   phone: string | null;
@@ -149,6 +149,7 @@ export default function AdminDashboard({ email, onLogout }: Props) {
         item.phone ?? "",
         item.service ?? "",
         item.customer_type ?? "",
+        item.tracking_id ?? "",
       ]
         .join(" ")
         .toLowerCase()
@@ -599,7 +600,7 @@ export default function AdminDashboard({ email, onLogout }: Props) {
                     className="search-input"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search consultations..."
+                    placeholder="Search name, email or tracking ID..."
                   />
                 </div>
 
@@ -817,6 +818,9 @@ function ConsultationTable({
               <td>
                 <strong>{item.name}</strong>
                 <small>{item.customer_type || "Individual"}</small>
+                <small style={{ color: "#2563eb", fontWeight: 600 }}>
+                  ID: {item.tracking_id}
+                </small>
                 {item.company && <small>{item.company}</small>}
                 {item.message && <small>{item.message}</small>}
               </td>

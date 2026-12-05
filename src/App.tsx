@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "./supabaseClient";
 
@@ -21,6 +20,14 @@ type PortfolioProject = {
   created_at: string;
 };
 
+type ConsultationStatus = "Pending" | "Approved" | "Rejected" | "Completed";
+
+type TrackingResult = {
+  tracking_id: string;
+  status: ConsultationStatus;
+  created_at: string;
+};
+
 type Theme = "light" | "dark";
 
 function Header({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => void }) {
@@ -31,6 +38,7 @@ function Header({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => void 
     ["About", "/about"],
     ["Services", "/services"],
     ["Portfolio", "/portfolio"],
+    ["Track Consultation", "/track"],
     ["Contact", "/contact"],
   ];
 
@@ -358,6 +366,7 @@ function Portfolio() {
 
 function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [trackingId, setTrackingId] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -367,6 +376,11 @@ function Contact() {
     const form = event.currentTarget;
     const formData = new FormData(form);
 
+    const newTrackingId = `GR-${crypto.randomUUID()
+      .replace(/-/g, "")
+      .slice(0, 12)
+      .toUpperCase()}`;
+
     setLoading(true);
     setErrorMessage("");
 
@@ -374,6 +388,7 @@ function Contact() {
       .from("consultations")
       .insert([
         {
+          tracking_id: newTrackingId,
           name: formData.get("name") as string,
           customer_type: formData.get("customer_type") as string,
           email: formData.get("email") as string,
@@ -392,6 +407,7 @@ function Contact() {
       return;
     }
 
+    setTrackingId(newTrackingId);
     setSubmitted(true);
     form.reset();
   }
@@ -427,10 +443,53 @@ function Contact() {
             <div className="success-message">
               <h3>Thank You!</h3>
               <p>Your consultation request has been submitted successfully.</p>
+
+              <div style={{
+                margin: "20px 0",
+                padding: "18px",
+                border: "1px solid #bfdbfe",
+                borderRadius: "12px",
+                background: "#eff6ff",
+                color: "#1e3a8a",
+              }}>
+                <p style={{ margin: "0 0 8px", fontWeight: 600 }}>
+                  Your Consultation Tracking ID
+                </p>
+                <strong style={{ fontSize: "22px", letterSpacing: "1px" }}>
+                  {trackingId}
+                </strong>
+                <p style={{ margin: "10px 0 0", fontSize: "13px" }}>
+                  Please save this ID. You will need it to check your consultation status.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void navigator.clipboard.writeText(trackingId)}
+                  style={{
+                    marginTop: "12px",
+                    padding: "8px 14px",
+                    border: "1px solid #93c5fd",
+                    borderRadius: "7px",
+                    background: "#ffffff",
+                    color: "#1d4ed8",
+                    cursor: "pointer",
+                  }}
+                >
+                  Copy Tracking ID
+                </button>
+              </div>
+
+              <a href="/track" className="primary-button">
+                Track Consultation
+              </a>
+
               <button
                 type="button"
                 className="primary-button"
-                onClick={() => setSubmitted(false)}
+                style={{ marginTop: "12px" }}
+                onClick={() => {
+                  setSubmitted(false);
+                  setTrackingId("");
+                }}
               >
                 Submit Another Enquiry
               </button>
@@ -500,6 +559,123 @@ function Contact() {
   );
 }
 
+function TrackConsultation() {
+  const [trackingInput, setTrackingInput] = useState("");
+  const [result, setResult] = useState<TrackingResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function handleTrack(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const trackingId = trackingInput.trim().toUpperCase();
+
+    setLoading(true);
+    setErrorMessage("");
+    setResult(null);
+
+    if (!/^GR-[A-F0-9]{10,12}$/.test(trackingId)) {
+      setErrorMessage("Please enter a valid tracking ID.");
+      setLoading(false);
+      return;
+    }
+
+    const { data, error } = await supabase.rpc(
+      "get_consultation_status",
+      { p_tracking_id: trackingId }
+    );
+
+    setLoading(false);
+
+    if (error) {
+      console.error("Tracking error:", error.message);
+      setErrorMessage("Unable to check the status right now. Please try again.");
+      return;
+    }
+
+    const record = (data as TrackingResult[] | null)?.[0];
+
+    if (!record) {
+      setErrorMessage("No consultation found. Please check your tracking ID.");
+      return;
+    }
+
+    setResult(record);
+  }
+
+  const statusColors: Record<ConsultationStatus, { background: string; color: string }> = {
+    Pending: { background: "#fef3c7", color: "#92400e" },
+    Approved: { background: "#dcfce7", color: "#166534" },
+    Rejected: { background: "#fee2e2", color: "#991b1b" },
+    Completed: { background: "#dbeafe", color: "#1e40af" },
+  };
+
+  return (
+    <>
+      <PageBanner
+        label="CONSULTATION STATUS"
+        title="Track Your Consultation"
+        description="Enter your tracking ID to check the latest status of your request."
+      />
+
+      <section className="section" style={{ maxWidth: "720px", margin: "0 auto" }}>
+        <form className="consultation-form" onSubmit={handleTrack}>
+          <h3>Track Consultation</h3>
+          <p>Enter the unique tracking ID received after submitting your consultation.</p>
+
+          <label>
+            Consultation Tracking ID
+            <input
+              type="text"
+              value={trackingInput}
+              onChange={(event) => setTrackingInput(event.target.value.toUpperCase())}
+              placeholder="Example: GR-A1B2C3D4E5F6"
+              required
+            />
+          </label>
+
+          {errorMessage && <p className="portfolio-error">{errorMessage}</p>}
+
+          <button className="primary-button submit-button" type="submit" disabled={loading}>
+            {loading ? "Checking Status..." : "Check Status →"}
+          </button>
+
+          {result && (
+            <div style={{
+              marginTop: "24px",
+              padding: "20px",
+              border: "1px solid #e2e8f0",
+              borderRadius: "12px",
+            }}>
+              <h3 style={{ marginTop: 0 }}>Consultation Details</h3>
+              <p>
+                <strong>Tracking ID:</strong> {result.tracking_id}
+              </p>
+              <p>
+                <strong>Submitted On:</strong>{" "}
+                {new Date(result.created_at).toLocaleString("en-IN")}
+              </p>
+              <p style={{ marginBottom: 0 }}>
+                <strong>Current Status:</strong>{" "}
+                <span style={{
+                  display: "inline-block",
+                  padding: "6px 12px",
+                  borderRadius: "20px",
+                  fontWeight: 600,
+                  background: statusColors[result.status].background,
+                  color: statusColors[result.status].color,
+                }}>
+                  {result.status}
+                </span>
+              </p>
+            </div>
+          )}
+        </form>
+      </section>
+    </>
+  );
+}
+
 function PageBanner({
   label,
   title,
@@ -562,6 +738,9 @@ function App() {
       break;
     case "/contact":
       page = <Contact />;
+      break;
+    case "/track":
+      page = <TrackConsultation />;
       break;
     default:
       page = <NotFound />;
