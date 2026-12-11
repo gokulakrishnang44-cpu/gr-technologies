@@ -45,9 +45,9 @@ function Header({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => void 
   return (
     <header className="header">
       <a href="/" className="brand">
-        <div className="brand-logo">GR</div>
+        <div className="brand-logo">W</div>
         <div className="brand-name">
-          <strong>GR TECHNOLOGIES</strong>
+          <strong><span className="brand-web">WEB</span><span className="brand-no">NO</span></strong>
           <span>INNOVATION THROUGH TECHNOLOGY</span>
         </div>
       </a>
@@ -85,9 +85,9 @@ function Footer() {
     <footer className="footer">
       <div className="footer-main">
         <a href="/" className="brand">
-          <div className="brand-logo">GR</div>
+          <div className="brand-logo">W</div>
           <div className="brand-name">
-            <strong>GR TECHNOLOGIES</strong>
+            <strong><span className="brand-web">WEB</span><span className="brand-no">NO</span></strong>
             <span>INNOVATION THROUGH TECHNOLOGY</span>
           </div>
         </a>
@@ -100,7 +100,7 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} GR Technologies. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} WEBNO. All rights reserved.</span>
         <a href="/">Back to Home ↑</a>
       </div>
     </footer>
@@ -134,13 +134,13 @@ function Home() {
         <div className="hero-visual">
           <div className="visual-card">
             <div className="visual-top">
-              <span>GR</span>
+              <span>WEBNO</span>
               <span>TECHNOLOGY</span>
             </div>
             <div className="visual-orbit">
               <div className="orbit-ring ring-one"></div>
               <div className="orbit-ring ring-two"></div>
-              <div className="orbit-core">GR</div>
+              <div className="orbit-core">W</div>
             </div>
             <div className="visual-bottom">
               ENGINEERING THE FUTURE.
@@ -162,7 +162,7 @@ function Home() {
 
       <section className="section home-about">
         <div>
-          <span className="section-label">ABOUT GR TECHNOLOGIES</span>
+          <span className="section-label">ABOUT WEBNO</span>
           <h2>Turning Ideas Into <br /><span>Digital Possibilities.</span></h2>
         </div>
         <div>
@@ -202,14 +202,14 @@ function About() {
     <>
       <PageBanner
         label="GET TO KNOW US"
-        title="About GR Technologies"
+        title="About WEBNO"
         description="Technology, creativity and innovation working together."
       />
       <section className="section about-content">
         <span className="section-label">WHO WE ARE</span>
         <h2>Turning Ideas Into <span>Possibilities.</span></h2>
         <p>
-          GR Technologies is focused on developing digital solutions that help
+          WEBNO is focused on developing digital solutions that help
           businesses move forward. We believe every good solution starts with
           understanding the problem and choosing the right technology.
         </p>
@@ -337,7 +337,7 @@ function Portfolio() {
                   {imageUrl ? (
                     <img className="public-portfolio-image" src={imageUrl} alt={project.project_name} />
                   ) : (
-                    <div className="public-portfolio-no-image">GR TECHNOLOGIES</div>
+                    <div className="public-portfolio-no-image">WEBNO</div>
                   )}
                   <div className="public-portfolio-content">
                     <span className="public-portfolio-type">{project.project_type}</span>
@@ -707,13 +707,13 @@ function NotFound() {
 
 function App() {
   const [theme, setTheme] = useState<Theme>(() => {
-    const savedTheme = localStorage.getItem("gr-theme");
+    const savedTheme = localStorage.getItem("webno-theme") ?? localStorage.getItem("gr-theme");
     return savedTheme === "dark" ? "dark" : "light";
   });
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("gr-theme", theme);
+    localStorage.setItem("webno-theme", theme);
   }, [theme]);
 
   function toggleTheme() {
@@ -721,6 +721,38 @@ function App() {
   }
 
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
+
+  useEffect(() => {
+    const elements = document.querySelectorAll(
+      "main section, .service-card, .public-portfolio-card, .about-values article, .consultation-form, .contact-info, .hero-content, .hero-visual"
+    );
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      elements.forEach((element) => element.classList.add("reveal-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -35px 0px" }
+    );
+
+    elements.forEach((element) => {
+      element.classList.add("reveal-on-scroll");
+      observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, [path]);
   let page;
 
   switch (path) {
