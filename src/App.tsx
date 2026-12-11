@@ -1,4 +1,6 @@
+
 import { useEffect, useState, type FormEvent } from "react";
+import "./App.css";
 import { supabase } from "./supabaseClient";
 
 const services = [
@@ -44,16 +46,25 @@ function Header({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => void 
 
   return (
     <header className="header">
-      <a href="/" className="brand">
+      <a href="/" className="brand" aria-label="WEBNO home">
         <div className="brand-logo">W</div>
         <div className="brand-name">
-          <strong><span className="brand-web">WEB</span><span className="brand-no">NO</span></strong>
+          <strong>
+            <span className="brand-web">WEB</span>
+            <span className="brand-no">NO</span>
+          </strong>
           <span>INNOVATION THROUGH TECHNOLOGY</span>
         </div>
       </a>
 
-      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
-        ☰
+      <button
+        className="menu-toggle"
+        type="button"
+        onClick={() => setMenuOpen(!menuOpen)}
+        aria-label="Toggle navigation menu"
+        aria-expanded={menuOpen}
+      >
+        {menuOpen ? "✕" : "☰"}
       </button>
 
       <nav className={menuOpen ? "nav open" : "nav"}>
@@ -69,11 +80,11 @@ function Header({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => void 
         ))}
 
         <button className="theme-toggle" type="button" onClick={toggleTheme}>
-          {theme === "light" ? "🌙 Dark" : "☀️ Light"}
+          {theme === "light" ? "☾ Dark" : "☀ Light"}
         </button>
 
         <a href="/contact" className="nav-button" onClick={() => setMenuOpen(false)}>
-          Get Consultation
+          Get Consultation <span>↗</span>
         </a>
       </nav>
     </header>
@@ -87,7 +98,10 @@ function Footer() {
         <a href="/" className="brand">
           <div className="brand-logo">W</div>
           <div className="brand-name">
-            <strong><span className="brand-web">WEB</span><span className="brand-no">NO</span></strong>
+            <strong>
+              <span className="brand-web">WEB</span>
+              <span className="brand-no">NO</span>
+            </strong>
             <span>INNOVATION THROUGH TECHNOLOGY</span>
           </div>
         </a>
@@ -124,11 +138,20 @@ function Home() {
             We transform ideas into meaningful digital experiences through
             innovative technology, intelligent solutions and creative thinking.
           </p>
+
           <div className="hero-actions">
-            <a href="/services" className="primary-button">Explore Our Services →</a>
-            <a href="/about" className="secondary-button">Discover More</a>
+            <a href="/services" className="primary-button">
+              Explore Our Services <span>→</span>
+            </a>
+            <a href="/about" className="secondary-button">
+              Discover More <span>↗</span>
+            </a>
           </div>
-          <div className="hero-note">Innovation. Technology. Possibilities.</div>
+
+          <div className="hero-note">
+            <span className="hero-note-line" />
+            Innovation. Technology. Possibilities.
+          </div>
         </div>
 
         <div className="hero-visual">
@@ -137,16 +160,21 @@ function Home() {
               <span>WEBNO</span>
               <span>TECHNOLOGY</span>
             </div>
+
             <div className="visual-orbit">
-              <div className="orbit-ring ring-one"></div>
-              <div className="orbit-ring ring-two"></div>
+              <div className="orbit-ring ring-one" />
+              <div className="orbit-ring ring-two" />
+              <div className="orbit-ring ring-three" />
               <div className="orbit-core">W</div>
             </div>
+
             <div className="visual-bottom">
               ENGINEERING THE FUTURE.
               <span>EMPOWERING POSSIBILITIES.</span>
             </div>
           </div>
+          <div className="floating-chip chip-one">✦ Digital Innovation</div>
+          <div className="floating-chip chip-two">◈ Smart Solutions</div>
         </div>
       </section>
 
@@ -163,7 +191,11 @@ function Home() {
       <section className="section home-about">
         <div>
           <span className="section-label">ABOUT WEBNO</span>
-          <h2>Turning Ideas Into <br /><span>Digital Possibilities.</span></h2>
+          <h2>
+            Turning Ideas Into
+            <br />
+            <span>Digital Possibilities.</span>
+          </h2>
         </div>
         <div>
           <p>
@@ -171,27 +203,39 @@ function Home() {
             better. We focus on creating digital solutions that help businesses
             adapt, grow and move forward.
           </p>
-          <a href="/about" className="text-link">Learn More About Us →</a>
+          <a href="/about" className="text-link">
+            Learn More About Us <span>→</span>
+          </a>
         </div>
       </section>
 
       <section className="section services-section">
         <div className="section-heading centered">
           <span className="section-label">WHAT WE DO</span>
-          <h2>Our <span>Services</span></h2>
+          <h2>
+            Our <span>Services</span>
+          </h2>
           <p>Technology solutions designed to support your business goals.</p>
         </div>
+
         <ServiceCards limit={3} />
+
         <div className="center-button">
-          <a href="/services" className="primary-button">View All Services →</a>
+          <a href="/services" className="primary-button">
+            View All Services <span>→</span>
+          </a>
         </div>
       </section>
 
       <section className="section home-cta">
         <span className="section-label">HAVE A PROJECT IN MIND?</span>
-        <h2>Let's Build Something <span>Great.</span></h2>
+        <h2>
+          Let's Build Something <span>Great.</span>
+        </h2>
         <p>Tell us about your idea and let's explore the possibilities.</p>
-        <a href="/contact" className="primary-button">Get a Consultation →</a>
+        <a href="/contact" className="primary-button">
+          Get a Consultation <span>→</span>
+        </a>
       </section>
     </>
   );
@@ -205,9 +249,12 @@ function About() {
         title="About WEBNO"
         description="Technology, creativity and innovation working together."
       />
+
       <section className="section about-content">
         <span className="section-label">WHO WE ARE</span>
-        <h2>Turning Ideas Into <span>Possibilities.</span></h2>
+        <h2>
+          Turning Ideas Into <span>Possibilities.</span>
+        </h2>
         <p>
           WEBNO is focused on developing digital solutions that help
           businesses move forward. We believe every good solution starts with
@@ -217,25 +264,34 @@ function About() {
           Our areas of interest include web development, software solutions,
           cloud technology, user experience design and IT consulting.
         </p>
+
         <div className="about-values">
           <article>
+            <span className="value-number">01</span>
             <h3>Our Vision</h3>
             <p>To create meaningful digital experiences through technology and innovation.</p>
           </article>
           <article>
+            <span className="value-number">02</span>
             <h3>Our Mission</h3>
             <p>To understand business needs and develop practical technology solutions.</p>
           </article>
           <article>
+            <span className="value-number">03</span>
             <h3>Our Approach</h3>
             <p>Customer-focused thinking, thoughtful design and continuous improvement.</p>
           </article>
         </div>
       </section>
+
       <section className="section home-cta">
-        <h2>Let's Work <span>Together.</span></h2>
+        <h2>
+          Let's Work <span>Together.</span>
+        </h2>
         <p>Have a business idea? We would love to hear about it.</p>
-        <a href="/contact" className="primary-button">Contact Us →</a>
+        <a href="/contact" className="primary-button">
+          Contact Us <span>→</span>
+        </a>
       </section>
     </>
   );
@@ -248,11 +304,16 @@ function ServiceCards({ limit }: { limit?: number }) {
     <div className="service-grid">
       {displayedServices.map((service, index) => (
         <article className="service-card" key={service.title}>
-          <div className="service-icon">{service.icon}</div>
-          <span className="service-number">0{index + 1} / SERVICES</span>
+          <div className="service-card-top">
+            <div className="service-icon">{service.icon}</div>
+            <span className="service-index">0{index + 1}</span>
+          </div>
+          <span className="service-number">WEBNO / SERVICES</span>
           <h3>{service.title}</h3>
           <p>{service.description}</p>
-          <a href="/contact">Discuss Your Project →</a>
+          <a href="/contact">
+            Discuss Your Project <span>↗</span>
+          </a>
         </article>
       ))}
     </div>
@@ -267,13 +328,19 @@ function Services() {
         title="Our Services"
         description="Explore technology solutions designed around your business."
       />
+
       <section className="section services-section">
         <ServiceCards />
       </section>
+
       <section className="section home-cta">
-        <h2>Need a <span>Custom Solution?</span></h2>
+        <h2>
+          Need a <span>Custom Solution?</span>
+        </h2>
         <p>Let's understand your requirements and discuss your project.</p>
-        <a href="/contact" className="primary-button">Request Consultation →</a>
+        <a href="/contact" className="primary-button">
+          Request Consultation <span>→</span>
+        </a>
       </section>
     </>
   );
@@ -315,6 +382,7 @@ function Portfolio() {
         title="Our Portfolio"
         description="Ideas transformed into meaningful digital experiences."
       />
+
       <section className="section portfolio-section">
         {loading ? (
           <p className="portfolio-message">Loading projects...</p>
@@ -329,16 +397,25 @@ function Portfolio() {
           <div className="public-portfolio-grid">
             {projects.map((project) => {
               const imageUrl = project.image_path
-                ? supabase.storage.from("portfolio-images").getPublicUrl(project.image_path).data.publicUrl
+                ? supabase.storage
+                    .from("portfolio-images")
+                    .getPublicUrl(project.image_path).data.publicUrl
                 : "";
 
               return (
                 <article className="public-portfolio-card" key={project.id}>
                   {imageUrl ? (
-                    <img className="public-portfolio-image" src={imageUrl} alt={project.project_name} />
+                    <div className="portfolio-image-wrap">
+                      <img
+                        className="public-portfolio-image"
+                        src={imageUrl}
+                        alt={project.project_name}
+                      />
+                    </div>
                   ) : (
                     <div className="public-portfolio-no-image">WEBNO</div>
                   )}
+
                   <div className="public-portfolio-content">
                     <span className="public-portfolio-type">{project.project_type}</span>
                     <h3>{project.project_name}</h3>
@@ -350,7 +427,7 @@ function Portfolio() {
                         rel="noopener noreferrer"
                         className="text-link"
                       >
-                        View Project →
+                        View Project <span>↗</span>
                       </a>
                     )}
                   </div>
@@ -369,6 +446,7 @@ function Contact() {
   const [trackingId, setTrackingId] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [copied, setCopied] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -409,7 +487,18 @@ function Contact() {
 
     setTrackingId(newTrackingId);
     setSubmitted(true);
+    setCopied(false);
     form.reset();
+  }
+
+  async function copyTrackingId() {
+    try {
+      await navigator.clipboard.writeText(trackingId);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      setErrorMessage("Copy was unavailable. Please select and copy your tracking ID.");
+    }
   }
 
   return (
@@ -423,72 +512,63 @@ function Contact() {
       <section className="section contact-layout">
         <div className="contact-info">
           <span className="section-label">GET IN TOUCH</span>
-          <h2>Let's Create Something <span>Meaningful.</span></h2>
+          <h2>
+            Let's Create Something <span>Meaningful.</span>
+          </h2>
           <p>
             Share your project requirements with us. We can discuss suitable
             solutions and possible next steps.
           </p>
+
           <div className="contact-points">
-            <p>✓ Understand your requirements</p>
-            <p>✓ Discuss suitable solutions</p>
-            <p>✓ Explore the next steps</p>
+            <p><span>✓</span> Understand your requirements</p>
+            <p><span>✓</span> Discuss suitable solutions</p>
+            <p><span>✓</span> Explore the next steps</p>
+          </div>
+
+          <div className="contact-decoration">
+            <span>W</span>
+            <div>
+              <strong>WEBNO</strong>
+              <small>Ideas into innovation.</small>
+            </div>
           </div>
         </div>
 
         <form className="consultation-form" onSubmit={handleSubmit}>
-          <h3>Request a Consultation</h3>
-          <p>Share your details and project requirements.</p>
-
           {submitted ? (
             <div className="success-message">
+              <div className="success-icon">✓</div>
+              <span className="section-label">REQUEST RECEIVED</span>
               <h3>Thank You!</h3>
               <p>Your consultation request has been submitted successfully.</p>
 
-              <div style={{
-                margin: "20px 0",
-                padding: "18px",
-                border: "1px solid #bfdbfe",
-                borderRadius: "12px",
-                background: "#eff6ff",
-                color: "#1e3a8a",
-              }}>
-                <p style={{ margin: "0 0 8px", fontWeight: 600 }}>
-                  Your Consultation Tracking ID
-                </p>
-                <strong style={{ fontSize: "22px", letterSpacing: "1px" }}>
-                  {trackingId}
-                </strong>
-                <p style={{ margin: "10px 0 0", fontSize: "13px" }}>
+              <div className="tracking-id-box">
+                <p>Your Consultation Tracking ID</p>
+                <strong>{trackingId}</strong>
+                <small>
                   Please save this ID. You will need it to check your consultation status.
-                </p>
+                </small>
                 <button
                   type="button"
-                  onClick={() => void navigator.clipboard.writeText(trackingId)}
-                  style={{
-                    marginTop: "12px",
-                    padding: "8px 14px",
-                    border: "1px solid #93c5fd",
-                    borderRadius: "7px",
-                    background: "#ffffff",
-                    color: "#1d4ed8",
-                    cursor: "pointer",
-                  }}
+                  className="copy-button"
+                  onClick={copyTrackingId}
                 >
-                  Copy Tracking ID
+                  {copied ? "✓ Copied" : "Copy Tracking ID"}
                 </button>
               </div>
 
-              <a href="/track" className="primary-button">
-                Track Consultation
+              <a href="/track" className="primary-button success-track-button">
+                Track Consultation <span>→</span>
               </a>
 
               <button
                 type="button"
-                className="primary-button"
-                style={{ marginTop: "12px" }}
+                className="secondary-button another-enquiry-button"
                 onClick={() => {
                   setSubmitted(false);
                   setTrackingId("");
+                  setCopied(false);
                 }}
               >
                 Submit Another Enquiry
@@ -496,6 +576,10 @@ function Contact() {
             </div>
           ) : (
             <>
+              <span className="section-label">START A PROJECT</span>
+              <h3>Request a Consultation</h3>
+              <p>Share your details and project requirements.</p>
+
               <label>
                 Full Name
                 <input type="text" name="name" placeholder="Enter your name" required />
@@ -544,13 +628,15 @@ function Contact() {
                 />
               </label>
 
-              {errorMessage && <p className="portfolio-error">{errorMessage}</p>}
+              {errorMessage && <p className="form-error">{errorMessage}</p>}
 
               <button className="primary-button submit-button" type="submit" disabled={loading}>
                 {loading ? "Submitting..." : "Submit Enquiry →"}
               </button>
 
-              <small>We will use your details to respond to your enquiry.</small>
+              <small className="form-note">
+                Your details will only be used to respond to your enquiry.
+              </small>
             </>
           )}
         </form>
@@ -603,11 +689,11 @@ function TrackConsultation() {
     setResult(record);
   }
 
-  const statusColors: Record<ConsultationStatus, { background: string; color: string }> = {
-    Pending: { background: "#fef3c7", color: "#92400e" },
-    Approved: { background: "#dcfce7", color: "#166534" },
-    Rejected: { background: "#fee2e2", color: "#991b1b" },
-    Completed: { background: "#dbeafe", color: "#1e40af" },
+  const statusClass: Record<ConsultationStatus, string> = {
+    Pending: "status-pending",
+    Approved: "status-approved",
+    Rejected: "status-rejected",
+    Completed: "status-completed",
   };
 
   return (
@@ -618,8 +704,9 @@ function TrackConsultation() {
         description="Enter your tracking ID to check the latest status of your request."
       />
 
-      <section className="section" style={{ maxWidth: "720px", margin: "0 auto" }}>
-        <form className="consultation-form" onSubmit={handleTrack}>
+      <section className="section tracking-section">
+        <form className="consultation-form tracking-form" onSubmit={handleTrack}>
+          <span className="section-label">REQUEST UPDATES</span>
           <h3>Track Consultation</h3>
           <p>Enter the unique tracking ID received after submitting your consultation.</p>
 
@@ -634,40 +721,30 @@ function TrackConsultation() {
             />
           </label>
 
-          {errorMessage && <p className="portfolio-error">{errorMessage}</p>}
+          {errorMessage && <p className="form-error">{errorMessage}</p>}
 
           <button className="primary-button submit-button" type="submit" disabled={loading}>
             {loading ? "Checking Status..." : "Check Status →"}
           </button>
 
           {result && (
-            <div style={{
-              marginTop: "24px",
-              padding: "20px",
-              border: "1px solid #e2e8f0",
-              borderRadius: "12px",
-            }}>
-              <h3 style={{ marginTop: 0 }}>Consultation Details</h3>
-              <p>
-                <strong>Tracking ID:</strong> {result.tracking_id}
-              </p>
-              <p>
-                <strong>Submitted On:</strong>{" "}
-                {new Date(result.created_at).toLocaleString("en-IN")}
-              </p>
-              <p style={{ marginBottom: 0 }}>
-                <strong>Current Status:</strong>{" "}
-                <span style={{
-                  display: "inline-block",
-                  padding: "6px 12px",
-                  borderRadius: "20px",
-                  fontWeight: 600,
-                  background: statusColors[result.status].background,
-                  color: statusColors[result.status].color,
-                }}>
+            <div className="tracking-result">
+              <span className="section-label">LATEST UPDATE</span>
+              <h3>Consultation Details</h3>
+              <div className="tracking-detail-row">
+                <span>Tracking ID</span>
+                <strong>{result.tracking_id}</strong>
+              </div>
+              <div className="tracking-detail-row">
+                <span>Submitted On</span>
+                <strong>{new Date(result.created_at).toLocaleString("en-IN")}</strong>
+              </div>
+              <div className="tracking-detail-row">
+                <span>Current Status</span>
+                <strong className={`status-badge ${statusClass[result.status]}`}>
                   {result.status}
-                </span>
-              </p>
+                </strong>
+              </div>
             </div>
           )}
         </form>
@@ -690,24 +767,28 @@ function PageBanner({
       <span className="section-label">{label}</span>
       <h1>{title}</h1>
       <p>{description}</p>
+      <div className="banner-decoration" />
     </section>
   );
 }
 
 function NotFound() {
   return (
-    <section className="page-banner">
-      <span className="section-label">404</span>
+    <section className="page-banner not-found">
+      <span className="section-label">404 / ERROR</span>
       <h1>Page Not Found</h1>
       <p>The page you are looking for does not exist.</p>
-      <a href="/" className="primary-button">Back to Home</a>
+      <a href="/" className="primary-button">Back to Home <span>→</span></a>
     </section>
   );
 }
 
 function App() {
   const [theme, setTheme] = useState<Theme>(() => {
-    const savedTheme = localStorage.getItem("webno-theme") ?? localStorage.getItem("gr-theme");
+    const savedTheme =
+      localStorage.getItem("webno-theme") ??
+      localStorage.getItem("gr-theme");
+
     return savedTheme === "dark" ? "dark" : "light";
   });
 
@@ -753,6 +834,7 @@ function App() {
 
     return () => observer.disconnect();
   }, [path]);
+
   let page;
 
   switch (path) {
